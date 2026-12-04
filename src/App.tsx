@@ -8,7 +8,8 @@ import {
   AttendanceStatus, 
   Assignment, 
   SystemSettings,
-  TeachingSchedule
+  TeachingSchedule,
+  TeachingNote
 } from './types';
 import ClassroomsTab from './components/ClassroomsTab';
 import StudentsTab from './components/StudentsTab';
@@ -83,6 +84,7 @@ const DEFAULT_DATA: AppData = {
   assignments: [],
   scores: [],
   schedule: DEFAULT_SCHEDULE,
+  teachingNotes: [],
 };
 
 export default function App() {
@@ -105,6 +107,7 @@ export default function App() {
             times: { ...DEFAULT_SCHEDULE.times, ...(parsed.schedule?.times || {}) },
             entries: parsed.schedule?.entries || [],
           },
+          teachingNotes: parsed.teachingNotes || [],
         };
       } catch (e) {
         return DEFAULT_DATA;
@@ -195,6 +198,7 @@ export default function App() {
                 times: { ...DEFAULT_SCHEDULE.times, ...(appData.schedule?.times || {}) },
                 entries: appData.schedule?.entries || [],
               },
+              teachingNotes: appData.teachingNotes || [],
             });
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
             if (updatedAt) {
@@ -236,6 +240,7 @@ export default function App() {
               times: { ...DEFAULT_SCHEDULE.times, ...(appData.schedule?.times || {}) },
               entries: appData.schedule?.entries || [],
             },
+            teachingNotes: appData.teachingNotes || [],
           });
           localStorage.setItem(LOCAL_STORAGE_KEY, incomingDataStr);
 
@@ -355,6 +360,7 @@ export default function App() {
             times: { ...DEFAULT_SCHEDULE.times, ...(remote.appData.schedule?.times || {}) },
             entries: remote.appData.schedule?.entries || [],
           },
+          teachingNotes: remote.appData.teachingNotes || [],
         };
         setData(normalized);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
@@ -514,6 +520,7 @@ export default function App() {
                 times: { ...DEFAULT_SCHEDULE.times, ...(remoteSchool.appData.schedule?.times || {}) },
                 entries: remoteSchool.appData.schedule?.entries || [],
               },
+              teachingNotes: remoteSchool.appData.teachingNotes || [],
             };
             setData(normalized);
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
@@ -613,6 +620,7 @@ export default function App() {
       attendance: data.attendance.filter(a => a.classId !== classId),
       assignments: data.assignments.filter(a => a.classId !== classId),
       scores: data.scores.filter(s => s.classId !== classId),
+      teachingNotes: (data.teachingNotes || []).filter(n => n.classId !== classId),
     });
     addToast('ลบข้อมูลห้องเรียนและประวัตินักเรียน คะแนน เช็คชื่อ ทั้งหมดเรียบร้อย', 'success');
   };
@@ -759,6 +767,45 @@ export default function App() {
     });
   };
 
+  // Post-teaching note handler
+  const handleSaveTeachingNote = (classId: string, date: string, note: string) => {
+    const trimmed = note.trim();
+    const existingNotes = data.teachingNotes || [];
+    let updatedNotes: TeachingNote[];
+
+    if (!trimmed) {
+      updatedNotes = existingNotes.filter(n => !(n.classId === classId && n.date === date));
+      updateData({
+        ...data,
+        teachingNotes: updatedNotes,
+      });
+      addToast('ล้างบันทึกหลังสอนเรียบร้อยแล้ว', 'success');
+      return;
+    }
+
+    const existingIndex = existingNotes.findIndex(
+      n => n.classId === classId && n.date === date
+    );
+    const entry: TeachingNote = {
+      classId,
+      date,
+      note: trimmed,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (existingIndex >= 0) {
+      updatedNotes = existingNotes.map((n, idx) => (idx === existingIndex ? entry : n));
+    } else {
+      updatedNotes = [...existingNotes, entry];
+    }
+
+    updateData({
+      ...data,
+      teachingNotes: updatedNotes,
+    });
+    addToast('บันทึกหลังสอนเรียบร้อยแล้ว', 'success');
+  };
+
   // Assignment & score handlers
   const handleAddAssignment = (assignmentData: Omit<Assignment, 'id'>) => {
     const newAsg: Assignment = {
@@ -816,7 +863,16 @@ export default function App() {
   };
 
   const handleImportData = (importedData: AppData) => {
-    updateData(importedData);
+    updateData({
+      ...DEFAULT_DATA,
+      ...importedData,
+      settings: { ...DEFAULT_DATA.settings, ...(importedData.settings || {}) },
+      schedule: {
+        times: { ...DEFAULT_SCHEDULE.times, ...(importedData.schedule?.times || {}) },
+        entries: importedData.schedule?.entries || [],
+      },
+      teachingNotes: importedData.teachingNotes || [],
+    });
   };
 
   const handleDeleteAllStudents = () => {
@@ -1326,6 +1382,7 @@ export default function App() {
             onSetAllPresent={handleSetAllPresent}
             onResetAttendance={handleResetAttendance}
             onDeleteAttendance={handleDeleteAttendance}
+            onSaveTeachingNote={handleSaveTeachingNote}
             addToast={addToast}
           />
         )}

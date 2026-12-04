@@ -86,6 +86,13 @@ export interface TeachingSchedule {
   entries: ScheduleEntry[];
 }
 
+export interface TeachingNote {
+  classId: string;
+  date: string; // YYYY-MM-DD
+  note: string;
+  updatedAt?: string;
+}
+
 export interface AppData {
   settings: SystemSettings;
   classrooms: Classroom[];
@@ -94,4 +101,5 @@ export interface AppData {
   assignments: Assignment[];
   scores: ScoreRecord[];
   schedule?: TeachingSchedule;
+  teachingNotes?: TeachingNote[];
 }
