@@ -1,13 +1,15 @@
 import { useState, useMemo, FormEvent } from 'react';
-import { Classroom, Student, AppData } from '../types';
+import { Student, AppData } from '../types';
 import { Plus, Trash2, Edit2, Users, FileSpreadsheet, Search, Check, X, AlertTriangle, Lock } from 'lucide-react';
+import CuteIllustration from './CuteIllustration';
+import CuteStudentAvatar from './CuteStudentAvatar';
 
 interface StudentsTabProps {
   appData: AppData;
   isAdmin: boolean;
-  onAddStudent: (student: Omit<Student, 'id'>) => boolean; // returns true if success, false if duplicate
-  onAddStudentsBulk: (classId: string, students: Omit<Student, 'id' | 'classId'>[]) => { added: number, duplicates: number };
-  onUpdateStudent: (student: Student) => boolean; // returns true if success
+  onAddStudent: (student: Omit<Student, 'id'>) => boolean;
+  onAddStudentsBulk: (classId: string, students: Omit<Student, 'id' | 'classId'>[]) => { added: number; duplicates: number };
+  onUpdateStudent: (student: Student) => boolean;
   onDeleteStudent: (id: string) => void;
   addToast: (message: string, type: 'success' | 'error') => void;
 }
@@ -22,7 +24,7 @@ export default function StudentsTab({
   addToast,
 }: StudentsTabProps) {
   const [selectedClassId, setSelectedClassId] = useState<string>(appData.classrooms[0]?.id || '');
-  
+
   // Single Add form
   const [studentNo, setStudentNo] = useState<string>('');
   const [studentId, setStudentId] = useState<string>('');
@@ -45,7 +47,6 @@ export default function StudentsTab({
   const [editStudentId, setEditStudentId] = useState<string>('');
   const [editFullName, setEditFullName] = useState<string>('');
 
-  // Auto-update selected class if current one is empty or deleted
   if (selectedClassId === '' && appData.classrooms.length > 0) {
     setSelectedClassId(appData.classrooms[0].id);
   }
@@ -54,14 +55,12 @@ export default function StudentsTab({
     return appData.classrooms.find(c => c.id === selectedClassId);
   }, [appData.classrooms, selectedClassId]);
 
-  // Sorted list of students in selected class
   const classStudents = useMemo(() => {
     return appData.students
       .filter(s => s.classId === selectedClassId)
       .sort((a, b) => a.no - b.no);
   }, [appData.students, selectedClassId]);
 
-  // Filtered by search
   const filteredStudents = useMemo(() => {
     return classStudents.filter(
       s =>
@@ -121,35 +120,23 @@ export default function StudentsTab({
 
     const lines = bulkInput.split('\n');
     const parsedStudents: Omit<Student, 'id' | 'classId'>[] = [];
-    let errorLines = 0;
 
-    lines.forEach((line, index) => {
+    lines.forEach(line => {
       const trimmed = line.trim();
-      if (!trimmed) return; // skip empty lines
+      if (!trimmed) return;
 
-      // Excel paste standard uses Tabs (\t), but we can also split by comma or spaces if necessary
       const parts = trimmed.split('\t');
-      
+
       if (parts.length >= 2) {
         const no = parseInt(parts[0].trim(), 10);
-        if (isNaN(no)) {
-          errorLines++;
-          return;
-        }
+        if (isNaN(no)) return;
 
         if (parts.length === 2) {
-          // Format: No - Name
           const name = parts[1].trim();
           if (name) {
-            parsedStudents.push({
-              no,
-              fullName: name,
-            });
-          } else {
-            errorLines++;
+            parsedStudents.push({ no, fullName: name });
           }
         } else if (parts.length >= 3) {
-          // Format: No - StudentID - Name
           const sId = parts[1].trim();
           const name = parts[2].trim();
           if (name) {
@@ -158,25 +145,17 @@ export default function StudentsTab({
               studentId: sId || undefined,
               fullName: name,
             });
-          } else {
-            errorLines++;
           }
         }
       } else {
-        // Fallback: try parsing spaces if tab splitting didn't work
         const spaceParts = trimmed.split(/\s+/);
         if (spaceParts.length >= 2) {
           const no = parseInt(spaceParts[0], 10);
           if (!isNaN(no)) {
             const name = spaceParts.slice(1).join(' ').trim();
-            parsedStudents.push({
-              no,
-              fullName: name,
-            });
-            return;
+            parsedStudents.push({ no, fullName: name });
           }
         }
-        errorLines++;
       }
     });
 
@@ -186,9 +165,13 @@ export default function StudentsTab({
     }
 
     const result = onAddStudentsBulk(selectedClassId, parsedStudents);
-    
+
     if (result.added > 0) {
-      addToast(`นำเข้าสำเร็จ ${result.added} คน` + (result.duplicates > 0 ? ` (ข้ามเลขที่ซ้ำ ${result.duplicates} คน)` : ''), 'success');
+      addToast(
+        `นำเข้าสำเร็จ ${result.added} คน` +
+          (result.duplicates > 0 ? ` (ข้ามเลขที่ซ้ำ ${result.duplicates} คน)` : ''),
+        'success'
+      );
       setBulkInput('');
       setShowBulkModal(false);
     } else if (result.duplicates > 0) {
@@ -243,24 +226,29 @@ export default function StudentsTab({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 font-sans">
       {/* Read-Only Notice for User */}
       {!isAdmin && (
-        <div className="p-4 bg-amber-50/80 border border-amber-200/70 rounded-2xl flex items-center gap-3 text-xs text-amber-800 font-semibold shadow-2xs">
+        <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-[16px] flex items-center gap-3 text-xs text-amber-800 font-semibold">
           <Lock className="w-4 h-4 text-amber-600 shrink-0" />
           <span>สิทธิ์ผู้ใช้งานทั่วไป (User): ดูข้อมูลรายชื่อนักเรียนได้เท่านั้น ไม่สามารถเพิ่ม แก้ไข หรือลบข้อมูลนักเรียนได้</span>
         </div>
       )}
 
       {/* Dropdown Select Class */}
-      <div className="bg-white rounded-3xl shadow-xl shadow-slate-100 border border-slate-200/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <label className="block text-xs font-bold uppercase tracking-wider text-indigo-600">ชั้นเรียน</label>
-          <h2 className="text-lg font-display font-bold text-slate-800">จัดการข้อมูลนักเรียน</h2>
+      <div className="bg-white kids-card border border-violet-100 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-[14px] bg-violet-50 text-violet-600 border border-violet-200 flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+          <div className="space-y-0.5">
+            <span className="block text-xs font-bold text-violet-600">รายชื่อนักเรียน</span>
+            <h2 className="text-lg sm:text-xl font-display font-bold text-slate-800">จัดการข้อมูลนักเรียน</h2>
+          </div>
         </div>
         <div className="w-full sm:w-72">
           {appData.classrooms.length === 0 ? (
-            <p className="text-rose-500 text-sm font-semibold">กรุณาเพิ่มชั้นเรียนในแท็บ "ชั้นเรียน" ก่อน</p>
+            <p className="text-rose-500 text-sm font-semibold">กรุณาเพิ่มชั้นเรียนในเมนู "ชั้นเรียน" ก่อน</p>
           ) : (
             <select
               value={selectedClassId}
@@ -268,7 +256,7 @@ export default function StudentsTab({
                 setSelectedClassId(e.target.value);
                 setSearchQuery('');
               }}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-base md:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-slate-50 font-semibold text-slate-700 cursor-pointer transition-all"
+              className="kids-input w-full px-4 py-2.5 border border-violet-200 text-sm focus:outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100 bg-violet-50/40 font-semibold text-slate-700 cursor-pointer"
             >
               {appData.classrooms.map(c => (
                 <option key={c.id} value={c.id}>
@@ -281,21 +269,21 @@ export default function StudentsTab({
       </div>
 
       {appData.classrooms.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           {/* Add Student Pane (Admin Only) */}
           {isAdmin && (
-            <div className="lg:col-span-1 space-y-6">
+            <div className="lg:col-span-1 space-y-5">
               {/* Single Add Box */}
-              <div className="bg-white rounded-3xl shadow-xl shadow-slate-100 border border-slate-200/60 p-6 md:p-8">
-                <h3 className="text-base font-display font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <span className="p-1 bg-indigo-50 text-indigo-600 rounded-lg">
-                    <Plus className="w-5 h-5" />
+              <div className="bg-white kids-card border border-violet-100 p-5 sm:p-6">
+                <h3 className="text-base font-display font-bold text-slate-800 mb-4 flex items-center gap-2.5">
+                  <span className="p-2 bg-violet-50 text-violet-600 rounded-[12px] border border-violet-100">
+                    <Plus className="w-4 h-4" />
                   </span>
-                  เพิ่มนักเรียนเดี่ยว
+                  <span>เพิ่มนักเรียนรายคน</span>
                 </h3>
-                <form onSubmit={handleSingleAdd} className="space-y-4">
+                <form onSubmit={handleSingleAdd} className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-2">เลขที่</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">เลขที่</label>
                     <input
                       type="number"
                       value={studentNo}
@@ -303,200 +291,298 @@ export default function StudentsTab({
                       placeholder="เช่น 1, 2"
                       required
                       min="1"
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-slate-50/50 transition-all font-medium text-slate-700"
+                      className="kids-input w-full px-4 py-2.5 border border-violet-200 text-sm focus:outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100 bg-violet-50/20 focus:bg-white font-medium text-slate-700"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-2">รหัสประจำตัว (ไม่บังคับ)</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">รหัสประจำตัว (ไม่บังคับ)</label>
                     <input
                       type="text"
                       value={studentId}
                       onChange={e => setStudentId(e.target.value)}
                       placeholder="เช่น 12345"
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-slate-50/50 transition-all font-medium text-slate-700"
+                      className="kids-input w-full px-4 py-2.5 border border-violet-200 text-sm focus:outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100 bg-violet-50/20 focus:bg-white font-medium text-slate-700"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-2">ชื่อ-นามสกุล</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อ-นามสกุล</label>
                     <input
                       type="text"
                       value={fullName}
                       onChange={e => setFullName(e.target.value)}
                       placeholder="เด็กชายวิชาการ ขยันเรียน"
                       required
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-slate-50/50 transition-all font-medium text-slate-700"
+                      className="kids-input w-full px-4 py-2.5 border border-violet-200 text-sm focus:outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100 bg-violet-50/20 focus:bg-white font-medium text-slate-700"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all duration-250 flex items-center justify-center gap-2 shadow-md shadow-indigo-100 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-98 cursor-pointer mt-2"
+                    className="kids-btn w-full bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold px-4 text-sm flex items-center justify-center gap-2 shadow-sm shadow-violet-200 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    เพิ่มนักเรียน
+                    <span>เพิ่มนักเรียน</span>
                   </button>
                 </form>
               </div>
 
               {/* Bulk Add Button Box */}
-              <div className="bg-slate-50 border border-slate-200/50 rounded-2xl p-6 shadow-2xs">
+              <div className="bg-white kids-card border border-emerald-100 p-5 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-xl shadow-xs">
+                  <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-[14px] border border-emerald-100 shrink-0">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-slate-800">นำเข้าหมู่จาก Excel</h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">คัดลอกคอลัมน์จาก Excel แล้ววางข้อมูลด้วยแท็บคั่นได้ทันที สะดวกและรวดเร็ว</p>
+                    <h4 className="text-sm font-display font-bold text-slate-800">นำเข้าหลายคนจาก Excel</h4>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      คัดลอกรายชื่อจาก Excel หรือ Google Sheets แล้ววางได้ทันที
+                    </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowBulkModal(true)}
-                  className="w-full bg-white hover:bg-slate-50 hover:border-slate-300 border border-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer mt-5 shadow-xs"
+                  className="kids-btn w-full bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-bold px-4 text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                  เปิดช่องผู้นำเข้า Excel
+                  <span>เปิดช่องนำเข้า Excel</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* Student Table Pane */}
-          <div className={isAdmin ? "lg:col-span-2 space-y-4" : "col-span-3 space-y-4"}>
-            <div className="bg-white rounded-3xl shadow-xl shadow-slate-100 border border-slate-200/60 p-6 md:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          {/* Student List Pane */}
+          <div className={isAdmin ? 'lg:col-span-2 space-y-4' : 'col-span-3 space-y-4'}>
+            <div className="bg-white kids-card border border-violet-100 p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                 <div>
-                  <h3 className="text-base font-display font-bold text-slate-800">
+                  <h3 className="text-base sm:text-lg font-display font-bold text-slate-800">
                     รายชื่อนักเรียนห้อง {activeClassroom?.roomName}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5 font-medium">เรียงตามเลขที่ • รวมทั้งหมด {classStudents.length} คน</p>
+                  <p className="text-xs text-slate-500 mt-0.5 font-medium tabular-nums">
+                    เรียงตามเลขที่ · รวมทั้งหมด {classStudents.length} คน
+                  </p>
                 </div>
-                
-                <div className="relative max-w-xs w-full">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+
+                <div className="relative sm:max-w-xs w-full">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
                     <Search className="h-4 w-4 text-slate-400" />
                   </span>
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="ค้นตามชื่อ/เลขที่/รหัส..."
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 bg-slate-50/50 transition-all"
+                    placeholder="ค้นตามชื่อ / เลขที่ / รหัส..."
+                    className="kids-input w-full pl-10 pr-4 py-2.5 border border-violet-200 text-sm focus:outline-none focus:border-violet-400 focus:ring-3 focus:ring-violet-100 bg-violet-50/30 focus:bg-white"
                   />
                 </div>
               </div>
 
               {filteredStudents.length === 0 ? (
-                <div className="text-center py-12 border-2 border-dashed border-slate-100 rounded-2xl">
-                  <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                  <p className="text-slate-400 text-sm">ไม่พบข้อมูลนักเรียนในห้องนี้</p>
+                <div className="text-center py-10 border-2 border-dashed border-violet-100 rounded-[20px] space-y-3">
+                  <div className="w-32 h-32 rounded-[18px] overflow-hidden border border-violet-100 mx-auto">
+                    <CuteIllustration variant="backpack" className="w-full h-full" />
+                  </div>
+                  <p className="text-slate-500 text-sm font-semibold">ไม่พบข้อมูลนักเรียนในห้องนี้</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-100">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-slate-600 text-xs font-semibold">
-                        <th className="py-3 px-4 w-16 sm:w-20">เลขที่</th>
-                        <th className="py-3 px-4 w-32 hidden sm:table-cell">รหัสประจำตัว</th>
-                        <th className="py-3 px-4">ชื่อ-นามสกุล</th>
-                        {isAdmin && <th className="py-3 px-4 w-24 text-right">การจัดการ</th>}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                      {filteredStudents.map(std => (
-                        <tr key={std.id} className="hover:bg-slate-50/50 transition-colors">
-                          {editingId === std.id ? (
-                            <>
-                              <td className="py-2 px-3">
+                <>
+                  {/* MOBILE CARD VIEW (< md) */}
+                  <div className="md:hidden space-y-3">
+                    {filteredStudents.map(std => (
+                      <div
+                        key={std.id}
+                        className="kids-card kids-card-hover bg-gradient-to-br from-white to-violet-50/30 border border-violet-100 p-4"
+                      >
+                        {editingId === std.id ? (
+                          <div className="space-y-3">
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-slate-500 mb-1">เลขที่</label>
                                 <input
                                   type="number"
                                   value={editNo}
                                   onChange={e => setEditNo(e.target.value)}
-                                  className="w-full px-2 py-1 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 text-xs"
+                                  className="kids-input w-full px-3 py-2 border border-violet-200 text-sm bg-white"
                                   min="1"
                                 />
-                              </td>
-                              <td className="py-2 px-3 hidden sm:table-cell">
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-slate-500 mb-1">รหัสประจำตัว</label>
                                 <input
                                   type="text"
                                   value={editStudentId}
                                   onChange={e => setEditStudentId(e.target.value)}
-                                  className="w-full px-2 py-1 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 text-xs"
+                                  className="kids-input w-full px-3 py-2 border border-violet-200 text-sm bg-white"
                                   placeholder="รหัส"
                                 />
-                              </td>
-                              <td className="py-2 px-3">
-                                <div className="space-y-1">
+                              </div>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">ชื่อ-นามสกุล</label>
+                              <input
+                                type="text"
+                                value={editFullName}
+                                onChange={e => setEditFullName(e.target.value)}
+                                className="kids-input w-full px-3 py-2 border border-violet-200 text-sm bg-white"
+                                placeholder="ชื่อ-นามสกุล"
+                              />
+                            </div>
+                            <div className="flex gap-2 pt-1">
+                              <button
+                                onClick={() => setEditingId(null)}
+                                className="kids-btn flex-1 bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <X className="w-4 h-4" /> ยกเลิก
+                              </button>
+                              <button
+                                onClick={() => handleSaveEdit(std)}
+                                className="kids-btn flex-1 bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <Check className="w-4 h-4" /> บันทึก
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <CuteStudentAvatar seed={std.no} name={std.fullName} size="md" />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 text-xs text-violet-700 font-semibold tabular-nums">
+                                  <span>เลขที่ {std.no}</span>
+                                  {std.studentId && (
+                                    <>
+                                      <span aria-hidden="true">·</span>
+                                      <span className="font-mono text-slate-500">รหัส {std.studentId}</span>
+                                    </>
+                                  )}
+                                </div>
+                                <div className="text-sm font-bold text-slate-800 truncate mt-0.5">
+                                  {std.fullName}
+                                </div>
+                              </div>
+                            </div>
+
+                            {isAdmin && (
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  onClick={() => handleStartEdit(std)}
+                                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-[14px] cursor-pointer"
+                                  title="แก้ไขนักเรียน"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDelete(std.id, std.fullName)}
+                                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-[14px] cursor-pointer"
+                                  title="ลบนักเรียน"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* DESKTOP / TABLET TABLE VIEW (md+) */}
+                  <div className="hidden md:block overflow-x-auto rounded-[16px] border border-violet-100">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-violet-50/70 text-slate-700 text-xs font-bold">
+                          <th className="py-3.5 px-4 w-20">เลขที่</th>
+                          <th className="py-3.5 px-4 w-32">รหัสประจำตัว</th>
+                          <th className="py-3.5 px-4">ชื่อ-นามสกุล</th>
+                          {isAdmin && <th className="py-3.5 px-4 w-28 text-right">การจัดการ</th>}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-violet-100/80 text-sm text-slate-700">
+                        {filteredStudents.map(std => (
+                          <tr key={std.id} className="hover:bg-violet-50/30 transition-colors">
+                            {editingId === std.id ? (
+                              <>
+                                <td className="py-2.5 px-3">
                                   <input
-                                    type="text"
-                                    value={editFullName}
-                                    onChange={e => setEditFullName(e.target.value)}
-                                    className="w-full px-2 py-1 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 text-xs"
-                                    placeholder="ชื่อ-สกุล"
+                                    type="number"
+                                    value={editNo}
+                                    onChange={e => setEditNo(e.target.value)}
+                                    className="kids-input w-full px-2.5 py-1.5 border border-violet-200 focus:outline-none focus:border-violet-400 text-xs"
+                                    min="1"
                                   />
+                                </td>
+                                <td className="py-2.5 px-3">
                                   <input
                                     type="text"
                                     value={editStudentId}
                                     onChange={e => setEditStudentId(e.target.value)}
-                                    className="w-full px-2 py-1 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 text-xs sm:hidden"
-                                    placeholder="รหัสประจำตัว"
+                                    className="kids-input w-full px-2.5 py-1.5 border border-violet-200 focus:outline-none focus:border-violet-400 text-xs"
+                                    placeholder="รหัส"
                                   />
-                                </div>
-                              </td>
-                              <td className="py-2 px-3 text-right">
-                                <div className="flex items-center justify-end gap-1">
-                                  <button
-                                    onClick={() => setEditingId(null)}
-                                    className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-md cursor-pointer"
-                                  >
-                                    <X className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleSaveEdit(std)}
-                                    className="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-md cursor-pointer"
-                                  >
-                                    <Check className="w-4 h-4" />
-                                  </button>
-                                </div>
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td className="py-3.5 px-4 font-semibold text-slate-600 font-mono">{std.no}</td>
-                              <td className="py-3.5 px-4 font-mono text-slate-500 text-xs hidden sm:table-cell">{std.studentId || '-'}</td>
-                              <td className="py-3.5 px-4 font-medium text-slate-800">
-                                <div>{std.fullName}</div>
-                                {std.studentId && (
-                                  <div className="text-[10px] font-mono text-slate-400 sm:hidden mt-0.5">
-                                    รหัส: {std.studentId}
-                                  </div>
-                                )}
-                              </td>
-                              {isAdmin && (
-                                <td className="py-3.5 px-4 text-right">
-                                  <div className="flex items-center justify-end gap-0.5">
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <input
+                                    type="text"
+                                    value={editFullName}
+                                    onChange={e => setEditFullName(e.target.value)}
+                                    className="kids-input w-full px-2.5 py-1.5 border border-violet-200 focus:outline-none focus:border-violet-400 text-xs"
+                                    placeholder="ชื่อ-สกุล"
+                                  />
+                                </td>
+                                <td className="py-2.5 px-3 text-right">
+                                  <div className="flex items-center justify-end gap-1.5">
                                     <button
-                                      onClick={() => handleStartEdit(std)}
-                                      className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-md cursor-pointer transition-colors"
-                                      title="แก้ไขนักเรียน"
+                                      onClick={() => setEditingId(null)}
+                                      className="p-2 text-slate-500 hover:bg-slate-100 rounded-[12px] cursor-pointer"
                                     >
-                                      <Edit2 className="w-3.5 h-3.5" />
+                                      <X className="w-4 h-4" />
                                     </button>
                                     <button
-                                      onClick={() => handleDelete(std.id, std.fullName)}
-                                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer transition-colors"
-                                      title="ลบนักเรียน"
+                                      onClick={() => handleSaveEdit(std)}
+                                      className="p-2 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-[12px] cursor-pointer"
                                     >
-                                      <Trash2 className="w-3.5 h-3.5" />
+                                      <Check className="w-4 h-4" />
                                     </button>
                                   </div>
                                 </td>
-                              )}
-                            </>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                              </>
+                            ) : (
+                              <>
+                                <td className="py-3.5 px-4 font-bold text-slate-700 font-mono tabular-nums">{std.no}</td>
+                                <td className="py-3.5 px-4 font-mono tabular-nums text-slate-500 text-xs">{std.studentId || '-'}</td>
+                                <td className="py-3.5 px-4">
+                                  <div className="flex items-center gap-3">
+                                    <CuteStudentAvatar seed={std.no} name={std.fullName} size="sm" />
+                                    <span className="font-semibold text-slate-800">{std.fullName}</span>
+                                  </div>
+                                </td>
+                                {isAdmin && (
+                                  <td className="py-3.5 px-4 text-right">
+                                    <div className="flex items-center justify-end gap-1.5">
+                                      <button
+                                        onClick={() => handleStartEdit(std)}
+                                        className="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-[12px] cursor-pointer transition-colors"
+                                        title="แก้ไขนักเรียน"
+                                      >
+                                        <Edit2 className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        onClick={() => handleDelete(std.id, std.fullName)}
+                                        className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-[12px] cursor-pointer transition-colors"
+                                        title="ลบนักเรียน"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                )}
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -505,41 +591,43 @@ export default function StudentsTab({
 
       {/* Bulk Import Modal Dialog */}
       {showBulkModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-100 relative flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white kids-card max-w-xl w-full p-6 border border-emerald-100 relative flex flex-col max-h-[90vh] animate-gentle-pop">
             <button
               onClick={() => setShowBulkModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="absolute top-4 right-4 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[12px] text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
-            
+
             <div className="space-y-4 flex-1 overflow-y-auto pr-1">
-              <div className="flex items-center gap-2 pt-2">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-lg font-bold text-slate-800">วางรายชื่อนำเข้าหมู่จาก Excel</h3>
+              <div className="flex items-center gap-2.5 pt-1">
+                <span className="p-2 bg-emerald-50 text-emerald-600 rounded-[12px]">
+                  <FileSpreadsheet className="w-5 h-5" />
+                </span>
+                <h3 className="text-lg font-display font-bold text-slate-800">วางรายชื่อนำเข้าจาก Excel</h3>
               </div>
-              
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-xs space-y-1">
-                <p className="font-semibold flex items-center gap-1.5 mb-1 text-amber-900">
-                  <AlertTriangle className="w-4 h-4 text-amber-700" />
+
+              <div className="bg-amber-50/80 border border-amber-200 rounded-[16px] p-4 text-amber-900 text-xs space-y-1.5">
+                <p className="font-bold flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600" />
                   คำแนะนำรูปแบบข้อมูล:
                 </p>
-                <p>1. ข้อมูลต้องแยกคอลัมน์ด้วย <span className="font-semibold bg-white/80 px-1 py-0.5 rounded border border-amber-300">TAB</span> (เช่น คัดลอกจาก Excel หรือ Google Sheets โดยตรง)</p>
+                <p>1. ข้อมูลต้องแยกคอลัมน์ด้วย TAB (คัดลอกจาก Excel หรือ Google Sheets โดยตรง)</p>
                 <p>2. รูปแบบที่รองรับ:</p>
-                <ul className="list-disc list-inside pl-2 space-y-0.5 font-mono text-[11px] bg-white/60 p-2 rounded mt-1 border border-amber-200">
+                <ul className="list-disc list-inside pl-2 space-y-0.5 font-mono text-[11px] bg-white/80 p-2.5 rounded-[12px] mt-1 border border-amber-200">
                   <li>เลขที่[TAB]รหัสประจำตัว[TAB]ชื่อ-นามสกุล</li>
                   <li>เลขที่[TAB]ชื่อ-นามสกุล (รหัสประจำตัวจะว่าง)</li>
                 </ul>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-2">วางข้อมูลตรงนี้:</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">วางข้อมูลตรงนี้:</label>
                 <textarea
                   value={bulkInput}
                   onChange={e => setBulkInput(e.target.value)}
-                  placeholder="เช่น:&#10;1&#9;10001&#9;เด็กชายสมบัติ มีทอง&#10;2&#9;10002&#9;เด็กหญิงสมรัก สุขใจ&#10;3&#9;เด็กชายกิตติ มีชัย (กรณีไม่มีรหัส)"
-                  className="w-full h-64 px-4 py-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-indigo-500 bg-slate-50/50"
+                  placeholder="เช่น:&#10;1&#9;10001&#9;เด็กชายสมบัติ มีทอง&#10;2&#9;10002&#9;เด็กหญิงสมรัก สุขใจ&#10;3&#9;เด็กชายกิตติ มีชัย"
+                  className="kids-input w-full h-56 px-4 py-3 border border-violet-200 text-xs font-mono focus:outline-none focus:border-violet-400 bg-violet-50/20 focus:bg-white"
                 />
               </div>
             </div>
@@ -547,16 +635,16 @@ export default function StudentsTab({
             <div className="border-t border-slate-100 pt-4 mt-4 flex items-center justify-end gap-3 shrink-0">
               <button
                 onClick={() => setShowBulkModal(false)}
-                className="px-4 py-2 text-sm text-slate-500 hover:bg-slate-100 rounded-xl font-medium cursor-pointer"
+                className="kids-btn px-5 text-sm text-slate-600 hover:bg-slate-100 font-semibold cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 onClick={handleBulkAdd}
-                className="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold shadow-xs flex items-center gap-2 cursor-pointer"
+                className="kids-btn px-5 text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold shadow-sm flex items-center gap-2 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
-                นำเข้าข้อมูลทั้งหมด
+                <span>นำเข้าข้อมูลทั้งหมด</span>
               </button>
             </div>
           </div>
@@ -565,33 +653,33 @@ export default function StudentsTab({
 
       {/* Custom Delete Student Confirmation Modal */}
       {confirmDeleteId && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in print:hidden">
-          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 p-6 space-y-6 relative animate-scale-up">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 print:hidden">
+          <div className="bg-white kids-card max-w-md w-full border border-rose-100 p-6 space-y-5 relative animate-gentle-pop">
             <div className="flex items-center gap-3 text-rose-600">
-              <span className="p-3 bg-rose-50 text-rose-600 rounded-2xl">
+              <span className="p-3 bg-rose-50 text-rose-600 rounded-[16px] border border-rose-100">
                 <Trash2 className="w-6 h-6" />
               </span>
               <div>
-                <h3 className="text-lg font-display font-extrabold text-slate-800">ยืนยันการลบลบข้อมูลนักเรียน</h3>
-                <p className="text-xs text-slate-400 font-semibold">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
+                <h3 className="text-lg font-display font-bold text-slate-800">ยืนยันการลบข้อมูลนักเรียน</h3>
+                <p className="text-xs text-slate-500 font-medium">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
               </div>
             </div>
             <div className="space-y-3">
               <p className="text-sm text-slate-600 leading-relaxed font-medium">
                 คุณแน่ใจหรือไม่ที่จะลบข้อมูลของ <strong className="text-slate-900 font-bold">"{confirmDeleteName}"</strong>?
               </p>
-              <p className="text-xs text-rose-600 bg-rose-50/80 border border-rose-100 p-3.5 rounded-2xl font-bold leading-relaxed">
-                ⚠️ คำเตือน: ข้อมูลนักเรียน ประวัติเช็คชื่อทั้งหมด และบันทึกคะแนนเก็บสะสมทั้งหมดของนักเรียนคนนี้จะถูกลบอย่างถาวรทันที!
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3.5 rounded-[14px] font-semibold leading-relaxed">
+                คำเตือน: ข้อมูลนักเรียน ประวัติเช็คชื่อทั้งหมด และบันทึกคะแนนสะสมทั้งหมดของนักเรียนคนนี้จะถูกลบอย่างถาวรทันที
               </p>
             </div>
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3 pt-1">
               <button
                 onClick={() => {
                   onDeleteStudent(confirmDeleteId);
                   setConfirmDeleteId(null);
                   setConfirmDeleteName('');
                 }}
-                className="flex-1 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all duration-200 shadow-md shadow-rose-100 active:scale-98 cursor-pointer"
+                className="kids-btn flex-1 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold px-4 text-xs sm:text-sm cursor-pointer"
               >
                 ยืนยันการลบถาวร
               </button>
@@ -600,7 +688,7 @@ export default function StudentsTab({
                   setConfirmDeleteId(null);
                   setConfirmDeleteName('');
                 }}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs transition-colors cursor-pointer"
+                className="kids-btn flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 text-xs sm:text-sm cursor-pointer"
               >
                 ยกเลิก
               </button>

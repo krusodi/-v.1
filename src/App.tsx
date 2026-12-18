@@ -18,6 +18,7 @@ import GradingTab from './components/GradingTab';
 import ReportsTab from './components/ReportsTab';
 import ScheduleTab, { DEFAULT_SCHEDULE } from './components/ScheduleTab';
 import ManagementTab from './components/ManagementTab';
+import CuteIllustration from './components/CuteIllustration';
 
 import { 
   initAuth, 
@@ -62,7 +63,8 @@ import {
   ChevronDown,
   ChevronUp,
   KeyRound,
-  CalendarDays
+  CalendarDays,
+  GraduationCap
 } from 'lucide-react';
 
 const LOCAL_STORAGE_KEY = 'classroom_system_data';
@@ -910,209 +912,224 @@ export default function App() {
   // LOGIN SCREEN RENDER
   if (role === 'NONE') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200/60 flex items-center justify-center p-3 sm:p-4 font-sans">
-        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 max-w-sm sm:max-w-md w-full p-5 sm:p-6 space-y-3.5 relative overflow-hidden transition-all">
-          {/* Subtle accent bar */}
-          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+      <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 font-sans">
+        <div className="bg-white kids-card border border-sky-100 max-w-3xl w-full overflow-hidden relative animate-gentle-pop">
+          {/* Pastel rainbow header bar */}
+          <div className="h-1.5 bg-gradient-to-r from-sky-400 via-emerald-400 via-amber-400 to-rose-400 w-full" />
 
-          {/* Compact Header */}
-          <div className="flex items-center gap-3 pt-1">
-            <div className="w-11 h-11 bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white rounded-2xl flex items-center justify-center shadow-md shadow-indigo-100 shrink-0">
-              <Lock className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg font-display font-bold text-slate-800 leading-tight truncate" title={data.settings.systemName}>
-                {data.settings.systemName}
-              </h1>
-              <p className="text-xs text-slate-400 font-medium truncate">
-                {data.settings.schoolName || 'ระบบบริหารจัดการชั้นเรียนออนไลน์'}
-              </p>
-            </div>
-          </div>
-
-          {/* Fast 1-Tap Quick Login Role Buttons (PINs hidden, requires PIN entry) */}
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              เลือกระดับสิทธิ์เข้าสู่ระบบ (ต้องใส่รหัส PIN):
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleSelectRole('ADMIN')}
-                className={`p-2.5 rounded-xl border text-left flex items-start gap-2 cursor-pointer transition-all ${
-                  targetRole === 'ADMIN'
-                    ? 'border-indigo-600 bg-indigo-100/90 ring-2 ring-indigo-500/30 shadow-xs'
-                    : 'border-indigo-200/80 bg-indigo-50/60 hover:bg-indigo-100/70'
-                }`}
-                title="คลิกเพื่อเข้าสู่ระบบผู้ดูแลระบบ (Admin) - ต้องใส่รหัส PIN"
-              >
-                <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <ShieldCheck className="w-4 h-4" />
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+            {/* Left Cute Chibi Mascot Panel */}
+            <div className="md:col-span-5 bg-gradient-to-br from-sky-50/90 via-amber-50/50 to-pink-50/80 p-5 sm:p-6 flex flex-col justify-between items-center text-center border-b md:border-b-0 md:border-r border-sky-100/80 gap-4">
+              <div className="space-y-1.5 w-full">
+                <div className="inline-flex items-center justify-center w-11 h-11 rounded-[14px] bg-white text-sky-600 border border-sky-100 shadow-xs mx-auto">
+                  <GraduationCap className="w-6 h-6" />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-indigo-950 flex items-center gap-1">
-                    <span>ผู้ดูแลระบบ (Admin)</span>
-                  </div>
-                  <div className="text-[10px] text-indigo-600 font-semibold flex items-center gap-1">
-                    <Lock className="w-2.5 h-2.5" />
-                    <span>ต้องใส่รหัส</span>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectRole('USER')}
-                className={`p-2.5 rounded-xl border text-left flex items-start gap-2 cursor-pointer transition-all ${
-                  targetRole === 'USER'
-                    ? 'border-amber-600 bg-amber-100/90 ring-2 ring-amber-500/30 shadow-xs'
-                    : 'border-amber-200/80 bg-amber-50/60 hover:bg-amber-100/70'
-                }`}
-                title="คลิกเพื่อเข้าสู่ระบบผู้ใช้งาน (User) - ต้องใส่รหัส PIN"
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <Users className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-amber-950 flex items-center gap-1">
-                    <span>ผู้ใช้งาน (User)</span>
-                  </div>
-                  <div className="text-[10px] text-amber-700 font-semibold flex items-center gap-1">
-                    <Lock className="w-2.5 h-2.5" />
-                    <span>ต้องใส่รหัส</span>
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Custom PIN Form with inline button */}
-          <form onSubmit={handleLoginSubmit} className="space-y-2 pt-1 border-t border-slate-100">
-            <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500">
-              <span className="flex items-center gap-1">
-                {targetRole === 'ADMIN' ? (
-                  <span className="text-indigo-700 font-bold">ป้อนรหัส PIN ผู้ดูแลระบบ (Admin):</span>
-                ) : targetRole === 'USER' ? (
-                  <span className="text-amber-800 font-bold">ป้อนรหัส PIN ผู้ใช้งาน (User - ดูได้อย่างเดียว):</span>
-                ) : (
-                  <span>หรือ ป้อนรหัส PIN ด้วยตนเอง:</span>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowKeypad(!showKeypad)}
-                className="text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 cursor-pointer font-bold transition-colors"
-              >
-                <KeyRound className="w-3 h-3" />
-                <span>{showKeypad ? 'ซ่อนแป้นตัวเลข' : 'แป้นตัวเลข'}</span>
-                {showKeypad ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <input
-                  ref={pinInputRef}
-                  type={showPin ? 'text' : 'password'}
-                  maxLength={10}
-                  value={pinInput}
-                  onChange={e => setPinInput(e.target.value)}
-                  placeholder={
-                    targetRole === 'ADMIN'
-                      ? 'ป้อนรหัส PIN ผู้ดูแลระบบ (Admin)'
-                      : targetRole === 'USER'
-                      ? 'ป้อนรหัส PIN ผู้ใช้งาน (User)'
-                      : 'ป้อนรหัส PIN 4 หลัก'
-                  }
-                  className="w-full text-center tracking-widest text-base font-bold font-mono pl-3 pr-9 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-slate-50/70 text-slate-800 placeholder:text-slate-400 placeholder:font-sans placeholder:tracking-normal placeholder:text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPin(!showPin)}
-                  className="absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                >
-                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                <h1 className="text-base sm:text-lg font-display font-bold text-slate-800 leading-snug line-clamp-2" title={data.settings.systemName}>
+                  {data.settings.systemName}
+                </h1>
+                <p className="text-xs text-slate-500 font-medium truncate">
+                  {data.settings.schoolName || 'ระบบบริหารจัดการชั้นเรียนประถมศึกษา'}
+                </p>
               </div>
 
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold py-2 px-3.5 rounded-xl text-xs sm:text-sm transition-all flex items-center gap-1 cursor-pointer shadow-xs shadow-indigo-100 shrink-0"
-              >
-                <Check className="w-4 h-4" />
-                <span>ตกลง</span>
-              </button>
+              <div className="w-40 h-40 sm:w-52 sm:h-52 rounded-[20px] overflow-hidden border-2 border-white shadow-md shrink-0">
+                <CuteIllustration variant="mascot" className="w-full h-full" />
+              </div>
+
+              <div className="text-[11px] font-medium text-slate-500 flex items-center justify-center gap-2 flex-wrap">
+                <span>เช็คชื่อรายวัน</span>
+                <span aria-hidden="true">·</span>
+                <span>ตารางสอน</span>
+                <span aria-hidden="true">·</span>
+                <span>บันทึกคะแนน</span>
+              </div>
             </div>
 
-            {loginError && (
-              <p className="text-center text-rose-500 text-xs font-semibold py-0.5">{loginError}</p>
-            )}
-
-            {/* Collapsible Compact Numeric Keypad */}
-            {showKeypad && (
-              <div className="pt-2 grid grid-cols-3 gap-1.5 animate-fadeIn">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
+            {/* Right Login Controls */}
+            <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-center space-y-4">
+              {/* Quick Login Role Buttons (PINs hidden, requires PIN entry) */}
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-slate-500 block">
+                  เลือกบทบาทผู้ใช้งาน (ต้องป้อนรหัส PIN)
+                </span>
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
-                    key={num}
                     type="button"
-                    onClick={() => setPinInput(prev => prev + num)}
-                    className="py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200/60 rounded-lg font-bold font-mono text-slate-700 text-sm transition-all cursor-pointer"
+                    onClick={() => handleSelectRole('ADMIN')}
+                    className={`kids-btn p-3 border text-left flex items-center gap-2.5 cursor-pointer ${
+                      targetRole === 'ADMIN'
+                        ? 'border-sky-400 bg-sky-50 ring-2 ring-sky-200 shadow-xs'
+                        : 'border-sky-100 bg-sky-50/50 hover:bg-sky-50'
+                    }`}
+                    title="คลิกเพื่อเข้าสู่ระบบผู้ดูแลระบบ (Admin) - ต้องใส่รหัส PIN"
                   >
-                    {num}
+                    <div className="w-9 h-9 rounded-[12px] bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <ShieldCheck className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-800 truncate">ผู้ดูแลระบบ</div>
+                      <div className="text-[11px] text-sky-700 font-semibold flex items-center gap-1">
+                        <Lock className="w-3 h-3 shrink-0" />
+                        <span>Admin PIN</span>
+                      </div>
+                    </div>
                   </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setPinInput('')}
-                  className="py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/50 rounded-lg font-bold text-xs transition-all cursor-pointer"
-                >
-                  ล้าง
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPinInput(prev => prev + '0')}
-                  className="py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200/60 rounded-lg font-bold font-mono text-slate-700 text-sm transition-all cursor-pointer"
-                >
-                  0
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPinInput(prev => prev.slice(0, -1))}
-                  className="py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 rounded-lg font-bold text-xs transition-all cursor-pointer"
-                >
-                  ลบ
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectRole('USER')}
+                    className={`kids-btn p-3 border text-left flex items-center gap-2.5 cursor-pointer ${
+                      targetRole === 'USER'
+                        ? 'border-amber-400 bg-amber-50 ring-2 ring-amber-200 shadow-xs'
+                        : 'border-amber-100 bg-amber-50/50 hover:bg-amber-50'
+                    }`}
+                    title="คลิกเพื่อเข้าสู่ระบบผู้ใช้งาน (User) - ต้องใส่รหัส PIN"
+                  >
+                    <div className="w-9 h-9 rounded-[12px] bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Users className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-800 truncate">ผู้ใช้งาน</div>
+                      <div className="text-[11px] text-amber-700 font-semibold flex items-center gap-1">
+                        <Lock className="w-3 h-3 shrink-0" />
+                        <span>ดูอย่างเดียว</span>
+                      </div>
+                    </div>
+                  </button>
+                </div>
               </div>
-            )}
-          </form>
 
-          {/* Google / Gmail Sign In & Realtime Status */}
-          <div className="pt-2 border-t border-slate-100 space-y-2">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={isSyncing}
-              className="w-full bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-xs border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-              </svg>
-              <span>{isSyncing ? 'กำลังเชื่อมต่อ...' : 'เข้าสู่ระบบด้วย Gmail (Google Account)'}</span>
-            </button>
+              {/* PIN Form */}
+              <form onSubmit={handleLoginSubmit} className="space-y-2.5 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <span>
+                    {targetRole === 'ADMIN' ? (
+                      <span className="text-sky-700 font-bold">ป้อนรหัส PIN ผู้ดูแลระบบ (Admin)</span>
+                    ) : targetRole === 'USER' ? (
+                      <span className="text-amber-700 font-bold">ป้อนรหัส PIN ผู้ใช้งาน (ดูอย่างเดียว)</span>
+                    ) : (
+                      <span>ป้อนรหัส PIN เข้าใช้งาน</span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowKeypad(!showKeypad)}
+                    className="text-sky-600 hover:text-sky-800 flex items-center gap-1 cursor-pointer font-semibold py-1 px-2 rounded-[10px] hover:bg-sky-50 transition-colors"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>{showKeypad ? 'ซ่อนแป้น' : 'แป้นตัวเลข'}</span>
+                    {showKeypad ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
 
-            <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
-              <span className="flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${
-                  realtimeStatus === 'connected' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-ping'
-                }`}></span>
-                <span>Firebase: <strong className="text-slate-600 font-mono">{TARGET_FIREBASE_PROJECT}</strong></span>
-              </span>
-              <span className={realtimeStatus === 'connected' ? 'text-emerald-600 font-medium' : 'text-amber-600 font-medium'}>
-                {realtimeStatus === 'connected' ? 'ออนไลน์ Real-time' : 'กำลังเชื่อมต่อ'}
-              </span>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      ref={pinInputRef}
+                      type={showPin ? 'text' : 'password'}
+                      maxLength={10}
+                      value={pinInput}
+                      onChange={e => setPinInput(e.target.value)}
+                      placeholder={
+                        targetRole === 'ADMIN'
+                          ? 'รหัส PIN ผู้ดูแลระบบ'
+                          : targetRole === 'USER'
+                          ? 'รหัส PIN ผู้ใช้งาน'
+                          : 'ป้อนรหัส PIN 4 หลัก'
+                      }
+                      className="kids-input w-full text-center tracking-widest text-base font-bold font-mono pl-3 pr-10 py-2.5 border border-sky-200 focus:outline-none focus:border-sky-400 focus:ring-3 focus:ring-sky-100 bg-sky-50/40 focus:bg-white text-slate-800 placeholder:text-slate-400 placeholder:font-sans placeholder:tracking-normal placeholder:text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPin(!showPin)}
+                      className="absolute inset-y-0 right-1.5 px-2 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                      aria-label={showPin ? 'ซ่อนรหัส PIN' : 'แสดงรหัส PIN'}
+                    >
+                      {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="kids-btn bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-bold px-5 text-sm flex items-center gap-1.5 cursor-pointer shadow-sm shadow-sky-200/70 shrink-0"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>เข้าสู่ระบบ</span>
+                  </button>
+                </div>
+
+                {loginError && (
+                  <p className="text-center text-rose-600 bg-rose-50 border border-rose-100 rounded-[12px] text-xs font-semibold py-2 px-3">
+                    {loginError}
+                  </p>
+                )}
+
+                {showKeypad && (
+                  <div className="pt-1.5 grid grid-cols-3 gap-2 animate-gentle-pop">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setPinInput(prev => prev + num)}
+                        className="kids-btn bg-slate-50 hover:bg-sky-50 active:bg-sky-100 border border-slate-200/80 font-bold font-mono text-slate-700 text-base cursor-pointer"
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setPinInput('')}
+                      className="kids-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs cursor-pointer"
+                    >
+                      ล้าง
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPinInput(prev => prev + '0')}
+                      className="kids-btn bg-slate-50 hover:bg-sky-50 active:bg-sky-100 border border-slate-200/80 font-bold font-mono text-slate-700 text-base cursor-pointer"
+                    >
+                      0
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPinInput(prev => prev.slice(0, -1))}
+                      className="kids-btn bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs cursor-pointer"
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                )}
+              </form>
+
+              {/* Google / Gmail Sign In & Realtime Status */}
+              <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={isSyncing}
+                  className="kids-btn w-full bg-white hover:bg-sky-50/60 text-slate-700 font-semibold px-4 text-xs sm:text-sm border border-slate-200 shadow-2xs flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
+                >
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                  </svg>
+                  <span>{isSyncing ? 'กำลังเชื่อมต่อ...' : 'เข้าสู่ระบบด้วย Gmail (Google Account)'}</span>
+                </button>
+
+                <div className="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+                  <span className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${
+                      realtimeStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'
+                    }`} />
+                    <span>Firebase: <strong className="text-slate-700 font-mono">{TARGET_FIREBASE_PROJECT}</strong></span>
+                  </span>
+                  <span className={realtimeStatus === 'connected' ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                    {realtimeStatus === 'connected' ? 'ออนไลน์ Real-time' : 'กำลังเชื่อมต่อ'}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1122,44 +1139,50 @@ export default function App() {
 
   // MAIN APPLICATION SCREEN
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* HEADER BAR (Hidden during Print) */}
-      <div className="print:hidden h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 w-full"></div>
-      <header className="print:hidden bg-white/80 backdrop-blur-md border-b border-slate-200/50 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 text-white rounded-xl shadow-md shadow-indigo-100">
-              <BookOpen className="w-5 h-5" />
+    <div className="min-h-screen flex flex-col font-sans">
+      {/* Pastel Top Ribbon + Header (Hidden during Print) */}
+      <div className="print:hidden h-1 bg-gradient-to-r from-sky-400 via-emerald-400 via-amber-400 to-rose-400 w-full" />
+      <header className="print:hidden bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+          {/* Brand Zone */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-sky-500 to-indigo-500 text-white rounded-[12px] flex items-center justify-center shadow-sm shadow-sky-200/70 shrink-0">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="text-sm sm:text-base font-display font-bold text-slate-800 line-clamp-1">{data.settings.systemName}</h1>
-              <p className="text-[10px] sm:text-xs font-semibold text-slate-400 line-clamp-1">{data.settings.schoolName}</p>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-display font-bold text-slate-800 truncate">
+                {data.settings.systemName}
+              </h1>
+              <p className="text-[11px] font-medium text-slate-500 truncate hidden sm:block">
+                {data.settings.schoolName}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            {/* Real-time Firebase data69-school cloud indicator */}
-            <div 
-              className={`flex items-center gap-1.5 text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-xl border font-semibold select-none shadow-3xs transition-all ${
+          {/* Actions Zone */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Real-time Firebase sync control */}
+            <div
+              className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1.5 rounded-[12px] border font-semibold select-none ${
                 realtimeStatus === 'connected'
-                  ? 'text-emerald-800 bg-emerald-50/90 border-emerald-200/80'
+                  ? 'text-emerald-800 bg-emerald-50/90 border-emerald-200'
                   : realtimeStatus === 'connecting'
-                  ? 'text-amber-800 bg-amber-50/90 border-amber-200/80'
+                  ? 'text-amber-800 bg-amber-50/90 border-amber-200'
                   : 'text-slate-600 bg-slate-50 border-slate-200'
               }`}
-              title={`เชื่อมต่อฐานข้อมูล Firebase Firestore (${TARGET_FIREBASE_PROJECT}) แบบ Real-time สองทาง`}
+              title={`เชื่อมต่อฐานข้อมูล Firebase Firestore (${TARGET_FIREBASE_PROJECT}) แบบ Real-time`}
             >
-              <span className={`w-2 h-2 rounded-full ${
+              <span className={`w-2 h-2 rounded-full shrink-0 ${
                 realtimeStatus === 'connected'
-                  ? 'bg-emerald-500 animate-pulse'
+                  ? 'bg-emerald-500'
                   : realtimeStatus === 'connecting'
-                  ? 'bg-amber-500 animate-ping'
+                  ? 'bg-amber-500'
                   : 'bg-slate-400'
-              }`}></span>
-              <span>
-                {realtimeStatus === 'connected' ? 'Real-time:' : 'Firebase:'} <strong>{TARGET_FIREBASE_PROJECT}</strong>
+              }`} />
+              <span className="hidden md:inline whitespace-nowrap">
+                {TARGET_FIREBASE_PROJECT}
                 {lastSyncTime && (
-                  <span className="hidden md:inline font-mono text-[9px] opacity-80 ml-1">({lastSyncTime})</span>
+                  <span className="font-mono text-[10px] opacity-75 ml-1">· {lastSyncTime}</span>
                 )}
               </span>
               {isAdmin && (
@@ -1167,92 +1190,86 @@ export default function App() {
                   type="button"
                   onClick={handleSaveToFirebase}
                   disabled={isSyncing}
-                  className="ml-1 p-1 hover:bg-black/5 rounded-lg transition-colors cursor-pointer"
-                  title="บันทึกข้อมูลด่วนลง Firebase"
+                  className="p-1.5 hover:bg-white/80 rounded-[8px] transition-colors cursor-pointer"
+                  title="บันทึกข้อมูลลงคลาวด์ทันที"
                 >
-                  <Upload className="w-3 h-3" />
+                  <Upload className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={handlePullFromFirebase}
                 disabled={isSyncing}
-                className="p-1 hover:bg-black/5 rounded-lg transition-colors cursor-pointer"
-                title="ดึงข้อมูลล่าสุดจาก Firebase"
+                className="p-1.5 hover:bg-white/80 rounded-[8px] transition-colors cursor-pointer"
+                title="ดึงข้อมูลล่าสุดจากคลาวด์"
               >
-                <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
               </button>
             </div>
 
-            {/* Google / Gmail Auth */}
+            {/* Google Auth */}
             {googleAuthReady && (
-              <div className="flex items-center gap-1 sm:gap-2">
+              <div className="hidden sm:flex items-center gap-1.5">
                 {googleUser ? (
-                  <div className="flex items-center gap-1 sm:gap-1.5">
-                    <span className="hidden lg:inline text-[10px] text-slate-500 font-medium max-w-[140px] truncate" title={googleUser.email || ''}>
-                      {googleUser.email || googleUser.displayName}
-                    </span>
-                    <button
-                      onClick={handleGoogleLogout}
-                      className="text-[10px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2 sm:px-2.5 py-1.5 rounded-xl border border-rose-100 transition-all cursor-pointer"
-                      title="ออกจากระบบ Gmail"
-                    >
-                      <span className="hidden sm:inline">ออกจาก Gmail</span>
-                      <span className="sm:hidden">ออก</span>
-                    </button>
-                  </div>
+                  <button
+                    onClick={handleGoogleLogout}
+                    className="text-xs font-semibold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-[12px] border border-rose-200 transition-colors cursor-pointer whitespace-nowrap"
+                    title={`ออกจากบัญชี ${googleUser.email || ''}`}
+                  >
+                    ออกจาก Gmail
+                  </button>
                 ) : (
                   <button
                     onClick={handleGoogleLogin}
                     disabled={isSyncing}
-                    className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100/80 hover:bg-slate-200/60 active:bg-slate-200 border border-slate-200 px-2.5 py-1.5 rounded-xl transition-all shadow-2xs cursor-pointer"
-                    title="เข้าสู่ระบบด้วย Gmail เพื่อเชื่อมต่อฐานข้อมูล"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200 px-3 py-2 rounded-[12px] transition-colors cursor-pointer whitespace-nowrap"
+                    title="เข้าสู่ระบบด้วย Gmail"
                   >
-                    <Cloud className="w-3.5 h-3.5 text-sky-500" />
-                    <span>เข้าสู่ระบบ Gmail</span>
+                    <Cloud className="w-3.5 h-3.5 text-sky-600" />
+                    <span>Gmail</span>
                   </button>
                 )}
               </div>
             )}
 
-            {/* Role Badge Indicator */}
-            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold border ${
-              isAdmin 
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-200' 
+            {/* Current Role Indicator */}
+            <div className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[12px] text-xs font-semibold border whitespace-nowrap ${
+              isAdmin
+                ? 'bg-sky-50 text-sky-800 border-sky-200'
                 : 'bg-amber-50 text-amber-800 border-amber-200'
             }`}>
-              <ShieldCheck className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isAdmin ? 'text-indigo-600' : 'text-amber-600'}`} />
-              <span className="hidden sm:inline">{isAdmin ? 'สิทธิ์: ผู้ดูแล (Admin)' : 'สิทธิ์: ทั่วไป (ดูได้เท่านั้น)'}</span>
-              <span className="sm:hidden">{isAdmin ? 'Admin' : 'ดูอย่างเดียว'}</span>
+              <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${isAdmin ? 'text-sky-600' : 'text-amber-600'}`} />
+              <span className="hidden sm:inline">{isAdmin ? 'ผู้ดูแล (Admin)' : 'ดูอย่างเดียว'}</span>
+              <span className="sm:hidden">{isAdmin ? 'Admin' : 'User'}</span>
             </div>
 
             {/* Logout Button */}
             <button
               onClick={handleLogout}
-              className="p-1.5 sm:p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-              title="ออกจากระบบแอปพลิเคชัน"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-[12px] border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+              title="ออกจากระบบ"
             >
-              <LogOut className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+              <LogOut className="w-4.5 h-4.5" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* TABS SELECTOR (Hidden during Print) */}
-      <nav className="print:hidden bg-white/95 backdrop-blur-md border-b border-slate-200/70 sticky top-16 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-2.5 scrollbar-none">
+      {/* NAVIGATION MENU (Non-sticky on mobile to maximize viewport, sticky on md+ desktop) */}
+      <nav className="print:hidden bg-white/85 backdrop-blur-md border-b border-sky-100 md:sticky md:top-16 z-30">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 overflow-x-auto py-2.5 scrollbar-none">
             {/* 1. ตารางสอน */}
             <button
               type="button"
               onClick={() => setCurrentTab('schedule')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'schedule'
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-200/70'
-                  : 'bg-rose-50/50 text-rose-700 border-rose-200/60 hover:bg-rose-100/80 hover:border-rose-300'
+                  ? 'bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-200/70'
+                  : 'bg-rose-50/70 text-rose-700 border-rose-200/80 hover:bg-rose-100/80'
               }`}
             >
-              <CalendarDays className={`w-4 h-4 shrink-0 ${currentTab === 'schedule' ? 'text-white' : 'text-rose-600'}`} />
+              <CalendarDays className={`w-4 h-4 shrink-0 ${currentTab === 'schedule' ? 'text-white' : 'text-rose-500'}`} />
               <span>ตารางสอน</span>
             </button>
 
@@ -1260,13 +1277,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('attendance')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'attendance'
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-200/70'
-                  : 'bg-emerald-50/50 text-emerald-700 border-emerald-200/60 hover:bg-emerald-100/80 hover:border-emerald-300'
+                  ? 'bg-emerald-500 text-white border-emerald-500 shadow-md shadow-emerald-200/70'
+                  : 'bg-emerald-50/70 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/80'
               }`}
             >
-              <CheckSquare className={`w-4 h-4 shrink-0 ${currentTab === 'attendance' ? 'text-white' : 'text-emerald-600'}`} />
+              <CheckSquare className={`w-4 h-4 shrink-0 ${currentTab === 'attendance' ? 'text-white' : 'text-emerald-500'}`} />
               <span>เช็คชื่อ</span>
             </button>
 
@@ -1274,13 +1291,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('grading')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'grading'
-                  ? 'bg-amber-600 text-white border-amber-600 shadow-md shadow-amber-200/70'
-                  : 'bg-amber-50/50 text-amber-800 border-amber-200/60 hover:bg-amber-100/80 hover:border-amber-300'
+                  ? 'bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-200/70'
+                  : 'bg-amber-50/70 text-amber-800 border-amber-200/80 hover:bg-amber-100/80'
               }`}
             >
-              <Award className={`w-4 h-4 shrink-0 ${currentTab === 'grading' ? 'text-white' : 'text-amber-600'}`} />
+              <Award className={`w-4 h-4 shrink-0 ${currentTab === 'grading' ? 'text-white' : 'text-amber-500'}`} />
               <span>คะแนน</span>
             </button>
 
@@ -1288,13 +1305,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('reports')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'reports'
-                  ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-200/70'
-                  : 'bg-sky-50/50 text-sky-700 border-sky-200/60 hover:bg-sky-100/80 hover:border-sky-300'
+                  ? 'bg-sky-500 text-white border-sky-500 shadow-md shadow-sky-200/70'
+                  : 'bg-sky-50/70 text-sky-700 border-sky-200/80 hover:bg-sky-100/80'
               }`}
             >
-              <FileSpreadsheet className={`w-4 h-4 shrink-0 ${currentTab === 'reports' ? 'text-white' : 'text-sky-600'}`} />
+              <FileSpreadsheet className={`w-4 h-4 shrink-0 ${currentTab === 'reports' ? 'text-white' : 'text-sky-500'}`} />
               <span>รายงาน</span>
             </button>
 
@@ -1302,13 +1319,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('classrooms')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'classrooms'
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200/70'
-                  : 'bg-indigo-50/50 text-indigo-700 border-indigo-200/60 hover:bg-indigo-100/80 hover:border-indigo-300'
+                  ? 'bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-200/70'
+                  : 'bg-indigo-50/70 text-indigo-700 border-indigo-200/80 hover:bg-indigo-100/80'
               }`}
             >
-              <BookOpen className={`w-4 h-4 shrink-0 ${currentTab === 'classrooms' ? 'text-white' : 'text-indigo-600'}`} />
+              <BookOpen className={`w-4 h-4 shrink-0 ${currentTab === 'classrooms' ? 'text-white' : 'text-indigo-500'}`} />
               <span>ชั้นเรียน</span>
             </button>
 
@@ -1316,13 +1333,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('students')}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+              className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'students'
-                  ? 'bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-200/70'
-                  : 'bg-violet-50/50 text-violet-700 border-violet-200/60 hover:bg-violet-100/80 hover:border-violet-300'
+                  ? 'bg-violet-500 text-white border-violet-500 shadow-md shadow-violet-200/70'
+                  : 'bg-violet-50/70 text-violet-700 border-violet-200/80 hover:bg-violet-100/80'
               }`}
             >
-              <Users className={`w-4 h-4 shrink-0 ${currentTab === 'students' ? 'text-white' : 'text-violet-600'}`} />
+              <Users className={`w-4 h-4 shrink-0 ${currentTab === 'students' ? 'text-white' : 'text-violet-500'}`} />
               <span>นักเรียน</span>
             </button>
 
@@ -1331,13 +1348,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setCurrentTab('management')}
-                className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+                className={`kids-btn flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                   currentTab === 'management'
-                    ? 'bg-teal-600 text-white border-teal-600 shadow-md shadow-teal-200/70'
-                    : 'bg-teal-50/50 text-teal-700 border-teal-200/60 hover:bg-teal-100/80 hover:border-teal-300'
+                    ? 'bg-teal-500 text-white border-teal-500 shadow-md shadow-teal-200/70'
+                    : 'bg-teal-50/70 text-teal-700 border-teal-200/80 hover:bg-teal-100/80'
                 }`}
               >
-                <SettingsIcon className={`w-4 h-4 shrink-0 ${currentTab === 'management' ? 'text-white' : 'text-teal-600'}`} />
+                <SettingsIcon className={`w-4 h-4 shrink-0 ${currentTab === 'management' ? 'text-white' : 'text-teal-500'}`} />
                 <span>จัดการข้อมูล</span>
               </button>
             )}
@@ -1346,8 +1363,27 @@ export default function App() {
       </nav>
 
       {/* MAIN BODY WINDOW */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
-
+      <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+        {/* Friendly Compact Classroom Welcome Strip (Hidden during Print) */}
+        <div className="print:hidden bg-white kids-card border border-sky-100 p-3.5 sm:p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-20 h-12 sm:w-28 sm:h-16 rounded-[14px] overflow-hidden border border-sky-100 shrink-0 shadow-2xs">
+              <CuteIllustration variant="classroom" className="w-full h-full" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-display font-bold text-slate-800 truncate">
+                ยินดีต้อนรับสู่ห้องเรียนออนไลน์ · {data.settings.schoolName}
+              </h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-medium mt-0.5">
+                <span className="tabular-nums">ชั้นเรียน <strong className="text-sky-700">{data.classrooms.length}</strong> ห้อง</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">นักเรียน <strong className="text-emerald-700">{data.students.length}</strong> คน</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">คาบสอน <strong className="text-rose-600">{(data.schedule?.entries || []).length}</strong> คาบ</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {currentTab === 'classrooms' && (
           <ClassroomsTab
@@ -1436,22 +1472,23 @@ export default function App() {
       </main>
 
       {/* FLOAT TOAST NOTIFICATIONS */}
-      <div className="fixed bottom-4 right-4 space-y-2 z-50 pointer-events-none max-w-sm w-full">
+      <div className="fixed bottom-4 right-4 left-4 sm:left-auto space-y-2 z-50 pointer-events-none sm:max-w-sm w-auto sm:w-full">
         {toasts.map(toast => (
           <div
             key={toast.id}
-            className={`p-4 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transform transition-all duration-300 translate-y-0 opacity-100 ${
+            className={`kids-card p-3.5 sm:p-4 border text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto animate-gentle-pop ${
               toast.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'bg-emerald-50/95 text-emerald-800 border-emerald-200'
+                : 'bg-rose-50/95 text-rose-800 border-rose-200'
             }`}
           >
             <span>{toast.message}</span>
             <button
               onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-[10px] text-slate-400 hover:text-slate-700 hover:bg-white/80 cursor-pointer shrink-0"
+              aria-label="ปิดการแจ้งเตือน"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         ))}
